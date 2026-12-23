@@ -5,21 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06080c">
   <meta name="color-scheme" content="dark">
-  <title>When a robot reports arrival too soon — StarTide Lab Notes</title>
-  <meta name="description" content="Replay recorded docking paths and compare controller estimates with the simulated position in 360 Gazebo trials.">
-  <meta property="og:title" content="When a robot reports arrival too soon — StarTide Lab Notes">
-  <meta property="og:description" content="Replay recorded docking paths and compare controller estimates with the simulated position in 360 Gazebo trials.">
+  <title>Robot docking benchmark — StarTide Labs</title>
+  <meta name="description" content="Explore 1,800 recorded Gazebo trials. Compare robot paths, tracking errors and wheel speeds under sensor faults and physical disturbances.">
+  <meta property="og:title" content="Robot docking benchmark — StarTide Labs">
+  <meta property="og:description" content="Explore 1,800 recorded Gazebo trials. Compare robot paths, tracking errors and wheel speeds under sensor faults and physical disturbances.">
+  <link rel="canonical" href="https://startidelabs.top/lab.html">
+  <meta property="og:url" content="https://startidelabs.top/lab.html">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://abmibition.github.io/startide-website/assets/chip.webp">
+  <meta property="og:image" content="https://startidelabs.top/assets/chip.webp">
   <link rel="icon" type="image/png" href="assets/startide-icon.png">
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="responsive.css">
   <script defer src="site.js"></script>
-  <link rel="stylesheet" href="lab.css">
-  <script defer src="data/runs.js"></script>
-  <script defer src="lab.js"></script>
+  <link rel="stylesheet" href="lab.css?v=2">
+  <script defer src="data/atlas.js"></script>
+  <script defer src="render.js"></script>
+  <script defer src="lab.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +32,7 @@
     <nav id="menu" aria-label="Main">
       <a href="index.html#features">Features</a>
       <a href="index.html#hardware">Auto Debug</a>
-      <a href="lab.html" aria-current="page">Lab Notes</a>
+      <a href="lab.html" aria-current="page">Robotics Lab</a>
       <a href="index.html#install">Install</a>
       <a href="index.html#releases">Releases</a>
       <a class="mobile-only" href="https://github.com/Abmibition/startide-desktop"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.38.96.1-.76.4-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.3-.52-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.19c0 .32.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg> GitHub</a>
@@ -43,95 +46,98 @@
     </div>
   </div>
 </header>
-<main id="main" class="wrap study">
-  <div class="kicker"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Lab notes · Robotics simulation</div>
-  <h1>When a robot reports <br>arrival too soon</h1>
-  <p class="lead">The controller estimated that it was 22.5 mm from the dock. Half a second later, Gazebo put the chassis 81.1 mm away. The difference came from a tracker that moved partway through the turn.</p>
-  <section aria-label="Simulation replay" class="replay">
-    <div class="replay-top">
-      <h2>Docking replay</h2>
-      <div class="tabs" role="group" aria-label="Select test conditions">
-        <button type="button" id="case-F11" data-case="F11" aria-pressed="true">Tracker shift</button>
-        <button type="button" id="case-F7" data-case="F7" aria-pressed="false">Fixed offset</button>
-        <button type="button" id="case-F9" data-case="F9" aria-pressed="false">Stale data</button>
-      </div>
+<main id="main" class="workbench wrap">
+  <div class="lab-intro">
+    <div><div class="kicker"><i></i>StarTide Labs <span>/</span> Robotics research</div>
+    <h1>Robot docking benchmark</h1>
+    <p>A position sensor jumps sideways. Did the sensor drift, or did the robot move?</p></div>
+    <div class="resources"><a href="#methods">Methodology</a><a href="data/stress.csv" id="scores" download><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Scores CSV</a></div>
+  </div>
+  <div class="suitebar">
+    <div class="switch" aria-label="Study" role="group">
+      <button data-study="drift" aria-pressed="true">Stress tests <b>1,440</b></button>
+      <button data-study="original" aria-pressed="false">Original study <b>360</b></button>
     </div>
-    <div class="replay-inner">
-      <div class="plot">
-        <div class="legend"><span>Simulated chassis</span><span>Controller estimate</span></div>
-        <svg viewBox="0 0 520 358" role="img" aria-labelledby="plot-title plot-desc" id="plot">
-          <title id="plot-title">Recorded left-turn docking path</title>
-          <desc id="plot-desc">The route begins at the lower left and turns toward the docking zone at the upper right. Solid blue shows the simulator and dashed yellow shows the controller estimate.</desc>
-          <defs>
-            <pattern id="grid" width="32" height="32" x="100" y="302" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#233246" fill="none" stroke-width="1.4"/></pattern>
-          </defs>
-          <rect width="520" height="358" fill="url(#grid)"/>
-          <path d="M100 302H372V55.6" fill="none" stroke="#456180" stroke-width="1.5" stroke-dasharray="3 7"/>
-          <g fill="#a7b8d2" font-size="16" font-family="Inter, sans-serif">
-            <text x="100" y="333" text-anchor="middle">Start</text>
-            <text x="336" y="61" text-anchor="end">Dock</text>
-            <path d="M41 94V102H105V94" stroke="#7387a7" fill="none" stroke-width="1.5"/>
-            <text x="73" y="85" text-anchor="middle">200 mm</text>
-          </g>
-          <g transform="translate(372,55.6)">
-            <circle r="11.2" fill="#59efb634" stroke="#75e7c2" stroke-width="1.8"/>
-            <path d="M-6 0H6M0-6V6" stroke="#8cf3d6" fill="none" stroke-width="1.4"/>
-          </g>
-          <circle cx="100" cy="302" r="5" fill="#95b1d9"/>
-          <g fill="none" stroke-linejoin="round" stroke-linecap="round">
-            <path id="truth-path" stroke="#4ba9ff" stroke-width="5"/>
-            <path id="estimate-path" stroke="#ffcc71" stroke-width="2.3" stroke-dasharray="5 6"/>
-          </g>
-          <path id="true-point" d="M10 0 -7-7 -4 0 -7 7Z" fill="#62baff" stroke="#061629" stroke-width="1.3"/>
-          <circle id="est-point" r="5" fill="#131923" stroke="#ffd072" stroke-width="2.5"/>
-        </svg>
-        <div class="controls">
-          <button id="run" type="button">Replay</button>
-          <input id="scrub" type="range" min="0" max="179" step="1" value="179" aria-label="Time in simulation">
-          <output for="scrub" id="time">8.95 s</output>
+    <span id="suite-desc">6 routes × 8 conditions × 10 seeds × 3 controllers</span>
+  </div>
+  <div id="selectors">
+    <label>Route<select id="route"></select></label>
+    <label>Test condition<select id="fault"></select></label>
+    <label>Controller<select id="control"></select></label>
+    <label id="seed-label">Seed<select id="seed"></select></label>
+    <button id="share" title="Copy link to current run" aria-label="Copy link to this run"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg><span>Share run</span></button>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section id="explorer" class="board" aria-label="Trial replay">
+    <div class="map-panel panel">
+      <div class="panel-head">
+        <h2>Trajectory</h2>
+        <div class="switch small" role="group" aria-label="Map view">
+          <button data-view="angle" aria-pressed="true">Isometric</button>
+          <button data-view="plan" aria-pressed="false">Top view</button>
+          <button data-view="dock" aria-pressed="false">Dock zoom</button>
         </div>
       </div>
-      <div class="findings" aria-live="polite" aria-atomic="true">
-        <span id="case-id" class="micro">R2 · F11 · Active calibration</span>
-        <h3 id="verdict">False arrival</h3>
-        <p id="why">At 5.50 s the tracker moved from 38 to 97 mm ahead of the chassis center. At 8.45 s the controller reported arrival using its original calibration.</p>
-        <dl>
-          <div><dt id="estimate-label">Estimate at arrival</dt><dd id="estimate">22.5 mm</dd></div>
-          <div><dt>Final position error</dt><dd id="final-error">81.1 mm</dd></div>
-          <div><dt>Final heading error</dt><dd id="heading-error">1.1°</dd></div>
-        </dl>
-        <small>Pass limits of 35 mm and 5° apply to the final simulated pose.</small>
+      <div class="viewport">
+        <canvas id="map" role="img" aria-label="Recorded path of the simulated robot and its controller's estimated position, with route waypoints and target"></canvas>
+        <div class="map-overlay"><span id="run-id"></span><span id="phase"></span></div>
+        <div class="legend"><span>Chassis</span><span>Estimate</span><span>Target</span></div>
       </div>
+      <div class="transport">
+        <button id="run" aria-label="Replay run"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5v17L20 12Z" stroke-linejoin="round" /></svg></button>
+        <div class="rail"><div id="flags"></div><input type="range" aria-label="Replay position" min="0" max="1" value="1" step="1" id="scrub"></div>
+        <output id="time" for="scrub"></output>
+        <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </div>
+      <div class="events" aria-label="Jump to recorded event" id="events"></div>
     </div>
-    <p class="caption">Replay the samples at 20 Hz or drag the time slider. The summary shows the outcome of the complete run. The green circle marks the target zone.</p>
-  </section>
-  <section class="method">
-    <h2>How we scored a stop</h2>
-    <div class="prose">
-      <p>We used a simulated two-wheel differential-drive cart in Gazebo Classic 11. Each controller had 22 seconds to declare arrival. We then held the wheel commands at zero for 0.5 seconds and measured the chassis position and heading against the target.</p>
-      <p>A stop passed if the final position was within 35 mm and the heading was within 5°. A declared stop outside either limit counted as a false arrival. A run without a declaration counted as a timeout.</p>
-      <p>These results cover simulated motion and deterministic controllers only. The experiment ran independently of the StarTide apps, AI models, ROS, and physical robots.</p>
+    <div class="diagnostics panel">
+      <div class="panel-head"><h2>Run diagnostics</h2><span class="verdict" id="verdict" aria-live="polite"></span></div>
+      <div class="metrics">
+        <div><span id="when">Reported</span><b id="estimate"></b></div>
+        <div><span>Final error</span><b id="final-error"></b></div>
+        <div><span>Heading error</span><b id="heading-error"></b></div>
+      </div>
+      <p class="threshold">Pass limits · 35 mm position / 5° heading</p>
+      <div class="telemetry">
+        <div class="tele-title"><span>Position estimate error</span><b id="bias"></b></div>
+        <canvas id="bias-plot" aria-label="Distance between the controller estimate and simulated chassis across the run"></canvas>
+        <div class="tele-title"><span>Wheel speed <i>L</i> <i>R</i></span><b id="speed-value"></b></div>
+        <canvas id="wheel-plot" aria-label="Left and right wheel encoder speeds over time"></canvas>
+      </div>
+      <div class="annotation"><p id="why"></p><div class="trace-actions"><button id="paired" hidden></button><button id="export"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Trace CSV</button></div></div>
     </div>
   </section>
-  <section class="results">
-    <h2>All 360 trials</h2>
-    <p>We tested five control strategies on six routes under twelve conditions, once per combination. Eight conditions used fixed combinations of tracker offset, latency, and reduced wheel response. Four added harder cases, including a sensor shift during motion.</p>
-    <table>
-      <caption>Trial counts by controller, 72 runs each</caption>
-      <thead><tr><th scope="col">Strategy</th><th scope="col">Pass</th><th scope="col">False arrival</th><th scope="col">Timeout</th></tr></thead>
-      <tbody><tr><th scope="row">Original controller</th><td>13</td><td>16</td><td>43</td></tr>
-      <tr><th scope="row">Lower speed and gains</th><td>22</td><td>30</td><td>20</td></tr>
-      <tr><th scope="row">Offset correction</th><td>27</td><td>10</td><td>35</td></tr>
-      <tr><th scope="row">Time compensation</th><td>24</td><td>27</td><td>21</td></tr>
-      <tr><th scope="row">Active calibration</th><td>54</td><td>8</td><td>10</td></tr></tbody>
-    </table>
-    <p>Active calibration passed all 48 fixed-condition runs and six of the 24 harder runs. A five-second rotation before driving helped estimate the initial sensor offset and wheel response. The tracker shift shows why a robot also needs a way to detect changes after calibration.</p>
-    <a class="text-link" href="data/scores.csv" download="StarTide-docking-scores.csv"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Download all trial scores (CSV)</a>
-    <details>
-      <summary>How to read the data</summary>
-      <p>Routes are numbered 1 to 6. Fault codes 0–7 cover the fixed conditions, 8 adds a lateral offset, 9 overwrites timestamps, 10 changes wheel response and latency, and 11 shifts the tracker. Modes base, tune, frame, delay, and probe follow the order of the table above.</p>
-      <p>Times are in seconds. The reported distance is the estimate at declaration, or at the cutoff for a timeout. The final errors come from Gazebo, in millimetres and degrees. In the status column, “false” means a false arrival.</p>
-    </details>
+  <p class="sim-note" id="sim-caption">Recorded in Gazebo Classic 11 at 20 Hz. All trials use conventional controllers in simulation. The robot symbol is enlarged for readability.</p>
+  <section class="summary-block">
+    <div class="panel comparison">
+      <h2>Same test, different controllers</h2>
+      <p id="compare-info"></p>
+      <table><thead><tr><th scope="col">Controller</th><th scope="col">Outcome</th><th scope="col">Final error</th><th scope="col">Time</th></tr></thead>
+      <tbody id="compare"></tbody></table>
+    </div>
+    <div class="panel matrix">
+      <h2>Pass rate by condition</h2>
+      <p id="matrix-info"></p>
+      <div id="matrix" aria-label="Pass rate across all routes"></div>
+      <div class="scale"><b>0%</b><i></i><b>100%</b> <span>Choose a cell to replay a run.</span></div>
+    </div>
+  </section>
+  <section class="story" id="findings">
+    <div class="kicker">Research finding</div>
+    <h2 id="result-title"></h2>
+    <p id="result-desc"></p>
+    <div id="case-pair"></div>
+  </section>
+  <section class="methods" id="methods">
+    <div><h2>Methodology</h2><p>These are experimental results from a simulated differential-drive robot, independent of the StarTide app. No physical robot or AI model took part.</p></div>
+    <div>
+      <details open><summary>What counts as a pass?</summary><p>The controller must declare arrival before its time budget expires. We then hold both wheel commands at zero for 0.5 seconds. A separate scorer checks the simulated chassis against the dock. The center must be within 35 mm and the heading within 5°. Missing either limit after declaring success is a false arrival. A missing declaration is a timeout.</p></details>
+      <details><summary>How did we generate the data?</summary><p>Gazebo Classic 11.15.1 simulated the wheels, chassis, caster, and floor contact with a 2 ms physics step. At 20 Hz, controllers received timestamped tracker poses and wheel encoder speeds. Only the simulation and scoring code had access to the chassis pose. The controller followed waypoints and checked the final orientation before declaring arrival.</p><p>In the original study we ran five strategies once per route and condition with a 22 s limit. The stress suite uses six new routes, a 32 s limit, three controllers, and ten random seeds for each route and condition. The two studies have different budgets and should be read separately.</p></details>
+      <details><summary>How are the stress tests paired?</summary><p>For each route and seed we reuse the initial calibration, sensor noise sequence, event timing, and initial wheel response across controllers and test conditions. The reference case includes noise and ordinary latency. Other cases add a position bias, a simulated lateral velocity impulse, overwritten timestamps, repeated stale observations, or reduced right wheel response.</p><p>Each group of runs uses a five-second rotation for calibration. We only score the driving interval. One preliminary seed was used to check the setup and is excluded from the published counts. These are designed perturbations in a flat simulated world. The results cannot establish reliability on physical hardware.</p></details>
+      <details><summary>What changes between controllers?</summary><p>Active calibration estimates a longitudinal sensor offset and wheel response ratio, then extrapolates delayed observations using command history. Encoder fusion uses the observed wheel speeds to propagate the pose and accepts 24% of each position correction. Gated fusion uses the same observer, dropping position corrections larger than 25 mm. Heading updates remain active.</p><p>The displayed error in the timeline is the separation between the estimate and simulator. The final position error is the distance from the actual simulated chassis to the target. For timeouts the final values refer to the cutoff. Trace CSV files use metres, radians, seconds and metres per second, rounded to four decimal places. Verdicts use the original measurements.</p></details>
+      <details><summary>Can an AI agent diagnose the fault?</summary><p>Our next research question is whether an agent can separate a localization fault from genuine displacement without seeing simulator truth. The proposed test gives it controller source, observation logs and three diagnostic runs. We would freeze its patch and evaluate it on new, undisclosed routes and conditions, counting false arrivals, timeouts, repairs, and regressions on healthy controls. This evaluation has not yet been run.</p></details>
+    </div>
   </section>
 </main>
 <footer>
@@ -139,7 +145,7 @@
     <div class="foot-row">
       <div><a class="brand" href="index.html#download"><img src="assets/startide-icon.png" width="32" height="32" alt="">StarTide</a>
       <p>Open-source AI tools for Windows and Android.</p></div>
-      <div class="foot-links"><strong>Product</strong><a href="index.html#install">Downloads</a><a href="index.html#releases">Release notes</a><a href="lab.html">Lab notes</a></div>
+      <div class="foot-links"><strong>Product</strong><a href="index.html#install">Downloads</a><a href="index.html#releases">Release notes</a><a href="lab.html">Robotics lab</a></div>
       <div class="foot-links"><strong>Source code</strong><a href="https://github.com/Abmibition/startide-desktop">Windows on GitHub</a><a href="https://github.com/Abmibition/startide-android">Android on GitHub</a></div>
       <div class="foot-links"><strong>Get in touch</strong><a href="mailto:support@startidelabs.top">support@startidelabs.top</a><a href="https://github.com/Abmibition/startide-desktop/issues">Report a desktop issue</a><a href="https://github.com/Abmibition/startide-android/issues">Report an Android issue</a></div>
     </div>
